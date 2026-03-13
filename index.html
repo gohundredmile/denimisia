@@ -1,9 +1,10 @@
+<!-- DENIMISIA v9.1 - Forecast fixes: code 24px, solo-tier, refresh, methods -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>DENIMISIA Inventory System</title>
+  <title>DENIMISIA Inventory</title>
   <meta name="theme-color" content="#0f1923">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -288,6 +289,82 @@ body.customer-mode .dev-only{display:none!important}
 @media(max-width:1024px){:root{--sidebar-width:200px}.content{padding:20px}.stats-grid{grid-template-columns:repeat(3,1fr)}.charts-grid,.dashboard-grid{grid-template-columns:1fr}.summary-bar{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:768px){.hamburger{display:flex}.sidebar{width:260px;transform:translateX(-100%);transition:transform 0.28s ease}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:10px 14px}.content{padding:14px 12px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:8px}.stat-value{font-size:22px}.summary-bar{grid-template-columns:repeat(3,1fr)}.search-bar-wrap{flex-direction:column}.btn-search{width:100%}.products-table .hide-sm{display:none}.filter-input{width:100%}.modal{width:calc(100vw - 32px)}.toast{bottom:16px;right:16px;left:16px;text-align:center}}
 @media(max-width:480px){.content{padding:10px 8px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:6px}.stat-value{font-size:18px}.summary-bar{grid-template-columns:repeat(2,1fr)}.donut-chart-wrap{flex-direction:column}.donut-svg{margin:0 auto}.media-link-card{min-width:100%}}
+
+/* ── FORECAST TAB ── */
+.fc-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-bottom:22px}
+.fc-stat-card{background:var(--bg-card);border-radius:var(--radius-md);padding:18px;text-align:center;border:1px solid var(--border);transition:all .2s}
+.fc-stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.fc-stat-num{font-size:30px;font-weight:800;line-height:1;margin-bottom:4px;font-family:var(--font-numeric)}
+.fc-stat-lbl{font-size:11px;color:var(--text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+
+.fc-filter-section{margin-bottom:20px}
+.fc-filter-title{font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-family:var(--font-mono)}
+.fc-filter-btns{display:flex;flex-wrap:wrap;gap:8px}
+.fc-fbtn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:50px;border:2px solid var(--border);background:var(--bg-card);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;user-select:none;opacity:.5;filter:grayscale(30%);font-family:inherit}
+.fc-fbtn:hover{opacity:.8;filter:grayscale(0%);transform:translateY(-1px)}
+.fc-fbtn.fc-active{opacity:1!important;filter:none!important;transform:scale(1.04);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.fc-fbtn[data-f="all"].fc-active{background:var(--accent);border-color:var(--accent);color:#fff}
+.fc-fbtn[data-f="critical"].fc-active{background:rgba(244,33,46,.1);border-color:#f4212e;color:#f4212e}
+.fc-fbtn[data-f="urgent"].fc-active{background:rgba(249,115,22,.1);border-color:#f97316;color:#f97316}
+.fc-fbtn[data-f="soon"].fc-active{background:rgba(234,179,8,.1);border-color:#eab308;color:#ca8a04}
+.fc-fbtn[data-f="ok"].fc-active{background:rgba(34,197,94,.1);border-color:#22c55e;color:#16a34a}
+.fc-fbtn[data-f="nodata"].fc-active{background:rgba(156,163,175,.1);border-color:#9ca3af;color:#6b7280}
+.fc-fbtn .fc-cnt{background:rgba(0,0,0,.07);padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+
+.fc-results-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:10px 14px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.fc-results-count{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.fc-results-count strong{color:var(--text-primary)}
+.fc-sort-sel{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);cursor:pointer}
+
+.fc-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.fc-card{background:var(--bg-card);border-radius:var(--radius-md);border:1px solid var(--border);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:all .25s;cursor:pointer}
+.fc-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateY(-3px)}
+.fc-card.card-enter{opacity:0;transform:translateY(14px)}
+.fc-card.card-visible{opacity:1;transform:translateY(0);transition:opacity .3s ease,transform .3s ease}
+.fc-strip{height:5px;width:100%}
+.fc-strip.critical{background:#f4212e}
+.fc-strip.urgent{background:#f97316}
+.fc-strip.soon{background:#eab308}
+.fc-strip.ok{background:#22c55e}
+.fc-strip.nodata{background:#9ca3af}
+.fc-inner{padding:18px}
+.fc-row1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.fc-code{font-size:24pt;font-weight:900;color:var(--text-primary);line-height:1.1;letter-spacing:-.5px}
+.fc-stock-wrap{text-align:right;flex-shrink:0;padding-left:10px}
+.fc-stock-num{font-size:24pt;font-weight:900;line-height:1.1;letter-spacing:-.5px}
+.fc-stock-num.critical{color:#f4212e}
+.fc-stock-num.urgent{color:#f97316}
+.fc-stock-num.soon{color:#eab308}
+.fc-stock-num.ok{color:#22c55e}
+.fc-stock-num.nodata{color:#9ca3af}
+.fc-stock-lbl{font-size:9px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1.5px}
+.fc-row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.fc-name{font-size:12pt;font-weight:400;color:var(--text-secondary);line-height:1.3}
+.fc-badge{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;flex-shrink:0;border:1px solid}
+.fc-badge.critical{background:rgba(244,33,46,.1);color:#f4212e;border-color:rgba(244,33,46,.3)}
+.fc-badge.urgent{background:rgba(249,115,22,.1);color:#f97316;border-color:rgba(249,115,22,.3)}
+.fc-badge.soon{background:rgba(234,179,8,.1);color:#ca8a04;border-color:rgba(234,179,8,.4)}
+.fc-badge.ok{background:rgba(34,197,94,.1);color:#16a34a;border-color:rgba(34,197,94,.3)}
+.fc-badge.nodata{background:rgba(156,163,175,.1);color:#6b7280;border-color:rgba(156,163,175,.3)}
+.fc-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fc-mbox{background:var(--bg-secondary);padding:11px;border-radius:var(--radius-sm)}
+.fc-mlbl{font-size:9px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:2px;font-family:var(--font-mono)}
+.fc-mval{font-size:15px;font-weight:700;color:var(--text-primary)}
+.fc-msub{font-size:10px;color:var(--text-secondary);margin-top:2px}
+.fc-foot{padding:12px 18px;background:var(--bg-secondary);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-secondary)}
+.fc-days{font-weight:700;font-size:13px}
+.fc-days.critical{color:#f4212e}
+.fc-days.urgent{color:#f97316}
+.fc-days.soon{color:#ca8a04}
+.fc-days.ok{color:#16a34a}
+.fc-no-results{text-align:center;padding:50px 20px;color:var(--text-secondary);display:none}
+.fc-no-results.visible{display:block}
+.fc-no-results i{font-size:40px;margin-bottom:14px;opacity:.25;display:block}
+@media(min-width:1024px){.fc-grid{grid-template-columns:repeat(2,1fr)!important;gap:22px}.fc-code{font-size:32pt!important}.fc-stock-num{font-size:32pt!important}.fc-name{font-size:14pt}.fc-mval{font-size:18px}.fc-inner{padding:26px 26px 22px}.fc-foot{padding:14px 26px}}
+@media(min-width:1440px){.fc-code{font-size:36pt!important}.fc-stock-num{font-size:36pt!important}}
+@media(min-width:768px) and (max-width:1023px){.fc-grid{grid-template-columns:repeat(2,1fr)}.fc-code{font-size:22pt}.fc-stock-num{font-size:22pt}}
+@media(max-width:767px){.fc-code{font-size:20pt}.fc-stock-num{font-size:20pt}.fc-metrics{gap:6px}.fc-mbox{padding:9px}.fc-results-bar{flex-direction:column;text-align:center}}
+@media(max-width:480px){.fc-code{font-size:18pt}.fc-stock-num{font-size:18pt}.fc-metrics{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -319,6 +396,7 @@ body.customer-mode .dev-only{display:none!important}
     <div onclick="showPage('search')" class="nav-item" id="nav-search"><span class="nav-icon">🔍</span><span>Search Product</span></div>
     <div onclick="showPage('products')" class="nav-item" id="nav-products"><span class="nav-icon">📦</span><span>All Products</span></div>
     <div onclick="showPage('price')" class="nav-item" id="nav-price"><span class="nav-icon">💰</span><span>Price</span></div>
+    <div onclick="showPage('forecast')" class="nav-item" id="nav-forecast"><span class="nav-icon">📈</span><span>Forecast</span></div>
   </div>
   <div class="sidebar-footer">
     <div class="connection-badge"><div class="dot" id="conn-dot"></div><span id="conn-label">Connecting…</span></div>
@@ -350,6 +428,7 @@ body.customer-mode .dev-only{display:none!important}
     </div>
     <div class="page" id="page-products"><div id="products-content"><div class="loading-state"><div class="spinner"></div><p>Loading…</p></div></div></div>
     <div class="page" id="page-price"><div id="price-content"><div class="loading-state"><div class="spinner"></div><p>Loading…</p></div></div></div>
+    <div class="page" id="page-forecast"><div id="forecast-content"><div class="loading-state"><div class="spinner"></div><p>Loading forecast…</p></div></div></div>
   </div>
 </div>
 
@@ -419,7 +498,8 @@ async function callServer(fnName, arg) {
   const actionMap = {
     serverGetDashboard: 'getDashboard',
     serverGetAllProducts: 'getAllProducts',
-    serverGetProduct: 'getProduct'
+    serverGetProduct: 'getProduct',
+    serverGetForecastData: 'getForecastData'
   };
   url.searchParams.set('action', actionMap[fnName] || fnName);
   if (arg !== undefined) url.searchParams.set('code', arg);
@@ -828,13 +908,14 @@ function showPage(name){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   const nav=document.getElementById('nav-'+name);if(nav)nav.classList.add('active');
-  document.getElementById('page-title').textContent={dashboard:'Dashboard',search:'Search Product',products:'All Products',price:'Price List'}[name]||'DENIMISIA';
+  document.getElementById('page-title').textContent={dashboard:'Dashboard',search:'Search Product',products:'All Products',price:'Price List',forecast:'Stock Forecast'}[name]||'DENIMISIA';
   currentPage=name;
   if(window.innerWidth<=768)closeSidebar();
   if(name==='products'&&allProducts.length===0)loadProducts();
   else if(name==='products')renderProductsTable(allProducts);
   if(name==='dashboard'&&!dashboardData)loadDashboard();
   if(name==='price')loadPrice();
+  if(name==='forecast')loadForecast();
 }
 
 // ═══════════════════════════════════════════════
@@ -981,9 +1062,15 @@ function exportData() {
       { id:'price_table',   label:'💰 Full Price List (all columns)', checked:true },
       { id:'price_filtered',label:'🔍 Filtered / Visible Rows Only', checked:false },
     ],
+    forecast: [
+      { id:'fc_critical',   label:'🔴 Critical (stockout within 7 days)', checked:true },
+      { id:'fc_urgent',     label:'🟠 Urgent (8–14 days)', checked:true },
+      { id:'fc_soon',       label:'🟡 Soon (15–30 days)', checked:true },
+      { id:'fc_ok',         label:'🟢 OK (30+ days)', checked:false },
+    ],
   };
   const items = sections[page] || sections.products;
-  const pageLabels = {dashboard:'DASHBOARD',search:'SEARCH PRODUCT',products:'ALL PRODUCTS',price:'PRICE LIST'};
+  const pageLabels = {dashboard:'DASHBOARD',search:'SEARCH PRODUCT',products:'ALL PRODUCTS',price:'PRICE LIST',forecast:'STOCK FORECAST'};
   const checksHtml = items.map(s =>
     `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;margin-bottom:6px;background:rgba(255,255,255,0.02)"><input type="checkbox" id="exp_${s.id}" ${s.checked?'checked':''} style="accent-color:var(--accent);width:16px;height:16px"><span>${s.label}</span></label>`
   ).join('');
@@ -1045,6 +1132,19 @@ function runExport(format){
     let data=priceData.length?priceData:allProducts;
     if(getChecked('price_filtered')){const fv=(document.getElementById('price-filter')?.value||'').toLowerCase();if(fv){const by=document.getElementById('price-search-by')?.value||'both';data=data.filter(p=>{const mc=by!=='name'&&String(p.code).toLowerCase().includes(fv);const mn=by!=='code'&&p.name.toLowerCase().includes(fv);return mc||mn;});}}
     rows=data.map(p=>[p.slNo,p.code,p.name,p.price,p.fixedCost||0,p.totalPrice||0,p.profit20||0,p.sellingPrice,p.colR||'']);
+
+  }else if(page==='forecast'&&typeof forecastResults!=='undefined'){
+    title='DENIMISIA Stock Forecast Export';
+    headers=['Code','Name','Stock','Avg Daily Sales','Days to Stockout','Tier','Selling Price'];
+    const tierMap={'critical':'🔴 Critical','urgent':'🟠 Urgent','soon':'🟡 Soon','ok':'🟢 OK','none':'⚪ No Data'};
+    const wantedTiers=[];
+    if(getChecked('fc_critical'))wantedTiers.push('critical');
+    if(getChecked('fc_urgent'))wantedTiers.push('urgent');
+    if(getChecked('fc_soon'))wantedTiers.push('soon');
+    if(getChecked('fc_ok'))wantedTiers.push('ok');
+    forecastResults.filter(r=>wantedTiers.includes(r.tier)||r.tier==='none'&&getChecked('fc_ok')).forEach(r=>{
+      rows.push([r.code,r.name,r.todaysStock,r.avgSales?r.avgSales.toFixed(2):'—',r.daysLeft===null?'—':Math.round(r.daysLeft),tierMap[r.tier]||r.tier,'৳'+Number(r.sellingPrice||0).toLocaleString()]);
+    });
   }
 
   if(!rows.length&&!headers.length){toast('No data to export');return;}
@@ -1068,7 +1168,8 @@ function runExport(format){
     const tblHtml=headers.length
       ?`<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${fmt2(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
       :rows.map(r=>Array.isArray(r)&&r.length>=2?`<div class="row"><span class="k">${r[0]||''}</span><span class="v">${r[1]||''}</span></div>`:'<hr>').join('');
-    const h=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;font-weight:800;margin-bottom:4px}.meta{color:#666;font-size:11px;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}th{background:#1a1a2e;color:#fff;padding:8px 6px;text-align:left;font-size:10px;letter-spacing:.5px}td{padding:6px;border-bottom:1px solid #e0e0e0;font-size:11px}tr:nth-child(even) td{background:#f8f8f8}.row{display:flex;gap:16px;padding:5px 0;border-bottom:1px solid #eee;font-size:12px}.k{color:#666;min-width:160px;font-size:11px}.v{font-weight:600}hr{border:none;border-top:2px solid #ccc;margin:14px 0}@media print{body{padding:10px}}</style></head><body><h1>DENIMISIA · ${title}</h1><div class="meta">${date} · ${rows.length} records</div>${tblHtml}</body></html>`;
+    const h=`<!-- DENIMISIA v9.1 - Forecast fixes: code 24px, solo-tier, refresh, methods -->
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;font-weight:800;margin-bottom:4px}.meta{color:#666;font-size:11px;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}th{background:#1a1a2e;color:#fff;padding:8px 6px;text-align:left;font-size:10px;letter-spacing:.5px}td{padding:6px;border-bottom:1px solid #e0e0e0;font-size:11px}tr:nth-child(even) td{background:#f8f8f8}.row{display:flex;gap:16px;padding:5px 0;border-bottom:1px solid #eee;font-size:12px}.k{color:#666;min-width:160px;font-size:11px}.v{font-weight:600}hr{border:none;border-top:2px solid #ccc;margin:14px 0}@media print{body{padding:10px}}</style></head><body><h1>DENIMISIA · ${title}</h1><div class="meta">${date} · ${rows.length} records</div>${tblHtml}</body></html>`;
     const w=window.open('','_blank');w.document.write(h);w.document.close();setTimeout(()=>w.print(),600);
     toast('✓ PDF print dialog opened');
   }
@@ -1153,10 +1254,268 @@ function renderPriceBody(products){
 
 function sortPrice(col){if(priceSortCol===col)priceSortAsc=!priceSortAsc;else{priceSortCol=col;priceSortAsc=true;}renderPriceBody(priceData);}
 
+
 // ═══════════════════════════════════════════════
-// MODE
+// FORECAST TAB
 // ═══════════════════════════════════════════════
-const DEV_PIN='8505';
+let forecastRaw = null;
+let forecastResults = [];
+let fcFilter = 'all';
+let fcSort = 'status';
+let fcWindow = 14;
+let fcMethod = 'recent';
+let fcSearchVal = '';
+
+async function loadForecast(force) {
+  const w = document.getElementById('forecast-content');
+  if (forecastRaw && !force) { renderForecast(); return; }
+  w.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Loading forecast data…<br><small style="color:var(--text-muted)">Reading all product sheets, may take 15–30s</small></p></div>';
+  try {
+    try { sessionStorage.removeItem('dc_serverGetForecastData_'); } catch(e){}
+    const d = await callServer('serverGetForecastData');
+    if (d.error) throw new Error(d.error);
+    forecastRaw = d;
+    computeForecast();
+    renderForecast();
+    setConnected(true);
+  } catch(e) {
+    w.innerHTML = `<div class="error-msg">${e.message||e}<br><button style="margin-top:12px;padding:8px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-family:inherit" onclick="loadForecast(true)">Retry</button></div>`;
+    setConnected(false);
+  }
+}
+
+async function refreshForecast(btn) {
+  if (btn) { btn.disabled=true; btn.textContent='Refreshing…'; }
+  try {
+    try { sessionStorage.removeItem('dc_serverGetForecastData_'); } catch(e){}
+    const d = await callServer('serverGetForecastData');
+    if (d.error) throw new Error(d.error);
+    forecastRaw = d;
+    computeForecast();
+    updateFcCounts();
+    renderFcGrid();
+    const ts = document.getElementById('fc-ts');
+    if (ts) ts.textContent = 'Synced ' + new Date().toLocaleTimeString();
+    toast('✓ Forecast refreshed');
+    setConnected(true);
+  } catch(e) { toast('Refresh failed: '+e.message); }
+  if (btn) { btn.disabled=false; btn.textContent='↺ Refresh'; }
+}
+
+function computeForecast() {
+  if (!forecastRaw) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  forecastResults = forecastRaw.products.map(p => {
+    const ds = p.dailySales || [];
+    let ws = ds;
+    if (fcMethod !== 'all' && ds.length > 0) {
+      const cut = new Date(today); cut.setDate(cut.getDate() - fcWindow);
+      const f = ds.filter(s => { const d=new Date(s.date); return !isNaN(d)&&d>=cut; });
+      if (f.length > 0) ws = f;
+    }
+    let avg = null, daysLeft = null;
+    if (ws.length > 0) {
+      if (fcMethod === 'weighted') {
+        const sorted = [...ws].sort((a,b)=>new Date(a.date)-new Date(b.date));
+        let wS=0,wT=0; sorted.forEach((s,i)=>{const w=i+1;wS+=s.qty*w;wT+=w;});
+        avg = wT>0?wS/wT:null;
+      } else {
+        avg = ws.reduce((s,x)=>s+x.qty,0) / (fcMethod==='all'?Math.max(ws.length,1):Math.max(fcWindow,1));
+      }
+      daysLeft = avg>0 ? p.todaysStock/avg : (p.todaysStock<=0?0:null);
+    } else if (p.todaysStock<=0) { daysLeft=0; }
+
+    let status;
+    if (p.todaysStock<=0) status='critical';
+    else if (daysLeft===null) status='nodata';
+    else if (daysLeft<=7) status='critical';
+    else if (daysLeft<=14) status='urgent';
+    else if (daysLeft<=30) status='soon';
+    else status='ok';
+
+    const reorderQty = avg ? Math.ceil(avg*30) : 0;
+    return { ...p, avg, daysLeft, status, reorderQty, dataPts: ws.length };
+  });
+}
+
+function fcSortFn(a,b) {
+  const o={critical:0,urgent:1,soon:2,ok:3,nodata:4};
+  switch(fcSort) {
+    case 'code':   return a.code.localeCompare(b.code);
+    case 'name':   return a.name.localeCompare(b.name);
+    case 'days':   return (a.daysLeft??9999)-(b.daysLeft??9999);
+    case 'stock':  return a.todaysStock-b.todaysStock;
+    default:       return (o[a.status]??4)-(o[b.status]??4);
+  }
+}
+
+function getFcFiltered() {
+  const fv = fcSearchVal.toLowerCase();
+  return forecastResults
+    .filter(r => (fcFilter==='all'||r.status===fcFilter) && (!fv||r.code.toLowerCase().includes(fv)||r.name.toLowerCase().includes(fv)))
+    .sort(fcSortFn);
+}
+
+function updateFcCounts() {
+  const c={all:forecastResults.length,critical:0,urgent:0,soon:0,ok:0,nodata:0};
+  forecastResults.forEach(r=>{if(c[r.status]!==undefined)c[r.status]++;});
+  ['all','critical','urgent','soon','ok','nodata'].forEach(k=>{
+    const el=document.getElementById('fcc-'+k); if(el) el.textContent=c[k]||0;
+  });
+  // summary stat cards
+  const ss=document.getElementById('fc-summary-stats');
+  if(ss) ss.innerHTML=
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:var(--text-primary)">${c.all}</div><div class="fc-stat-lbl">Total SKUs</div></div>`+
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:#f4212e">${c.critical}</div><div class="fc-stat-lbl">Critical</div></div>`+
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:#f97316">${c.urgent}</div><div class="fc-stat-lbl">Urgent</div></div>`+
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:#ca8a04">${c.soon}</div><div class="fc-stat-lbl">Reorder Soon</div></div>`+
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:#16a34a">${c.ok}</div><div class="fc-stat-lbl">OK</div></div>`+
+    `<div class="fc-stat-card"><div class="fc-stat-num" style="color:#6b7280">${c.nodata}</div><div class="fc-stat-lbl">No Data</div></div>`;
+}
+
+function setFcFilter(f) {
+  fcFilter = f;
+  document.querySelectorAll('.fc-fbtn').forEach(b => {
+    b.classList.toggle('fc-active', b.dataset.f === f);
+  });
+  renderFcGrid();
+}
+
+function renderForecast() {
+  const w = document.getElementById('forecast-content');
+  w.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+    <div>
+      <div style="font-size:18px;font-weight:800;color:var(--text-primary)">Stock Forecast</div>
+      <div id="fc-ts" style="font-size:11px;color:var(--text-muted);margin-top:2px">${forecastRaw?.generatedAt?'Synced '+new Date(forecastRaw.generatedAt).toLocaleString():''}</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px">
+        <span style="font-size:10px;font-family:var(--font-mono);color:var(--text-muted)">WINDOW</span>
+        <input type="number" value="${fcWindow}" min="1" max="365" style="width:52px;border:none;background:none;font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--text-primary);text-align:center;outline:none"
+          oninput="fcWindow=Math.max(1,parseInt(this.value)||14);computeForecast();updateFcCounts();renderFcGrid()">
+        <span style="font-size:10px;font-family:var(--font-mono);color:var(--text-muted)">DAYS</span>
+      </div>
+      <select style="padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);cursor:pointer"
+        onchange="fcMethod=this.value;computeForecast();updateFcCounts();renderFcGrid()">
+        <option value="recent" ${fcMethod==='recent'?'selected':''}>Recent Avg</option>
+        <option value="weighted" ${fcMethod==='weighted'?'selected':''}>Weighted</option>
+        <option value="all" ${fcMethod==='all'?'selected':''}>All-Time</option>
+      </select>
+      <button onclick="refreshForecast(this)" style="padding:7px 14px;background:var(--bg-card);border:1px solid var(--border-strong);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:12px;font-family:inherit;cursor:pointer">↺ Refresh</button>
+    </div>
+  </div>
+
+  <div class="fc-stat-grid" id="fc-summary-stats"></div>
+
+  <div class="fc-filter-section">
+    <div class="fc-filter-title">Filter by Status</div>
+    <div class="fc-filter-btns">
+      <button class="fc-fbtn fc-active" data-f="all"      onclick="setFcFilter('all')">      <span>📊</span><span class="filter-label">All</span>      <span class="fc-cnt" id="fcc-all">0</span></button>
+      <button class="fc-fbtn"           data-f="critical" onclick="setFcFilter('critical')"> <span>🔴</span><span class="filter-label">Critical</span><span class="fc-cnt" id="fcc-critical">0</span></button>
+      <button class="fc-fbtn"           data-f="urgent"   onclick="setFcFilter('urgent')">   <span>🟠</span><span class="filter-label">Urgent</span>  <span class="fc-cnt" id="fcc-urgent">0</span></button>
+      <button class="fc-fbtn"           data-f="soon"     onclick="setFcFilter('soon')">     <span>🟡</span><span class="filter-label">Soon</span>    <span class="fc-cnt" id="fcc-soon">0</span></button>
+      <button class="fc-fbtn"           data-f="ok"       onclick="setFcFilter('ok')">       <span>🟢</span><span class="filter-label">OK</span>      <span class="fc-cnt" id="fcc-ok">0</span></button>
+      <button class="fc-fbtn"           data-f="nodata"   onclick="setFcFilter('nodata')">   <span>⚪</span><span class="filter-label">No Data</span><span class="fc-cnt" id="fcc-nodata">0</span></button>
+    </div>
+  </div>
+
+  <div class="fc-results-bar">
+    <div class="fc-results-count" id="fc-res-count">Showing <strong>0</strong> products</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" placeholder="Search code or name…" value="${fcSearchVal}"
+        style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);width:180px"
+        oninput="fcSearchVal=this.value;renderFcGrid()">
+      <select class="fc-sort-sel" onchange="fcSort=this.value;renderFcGrid()">
+        <option value="status" ${fcSort==='status'?'selected':''}>Sort: Status</option>
+        <option value="code"   ${fcSort==='code'?'selected':''}>Sort: Code</option>
+        <option value="name"   ${fcSort==='name'?'selected':''}>Sort: Name</option>
+        <option value="days"   ${fcSort==='days'?'selected':''}>Sort: Days Left</option>
+        <option value="stock"  ${fcSort==='stock'?'selected':''}>Sort: Stock</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="fc-grid" id="fc-prod-grid"></div>
+  <div class="fc-no-results" id="fc-no-res">
+    <i class="fas fa-search" style="font-size:40px;opacity:.2"></i>
+    <div style="font-size:16px;font-weight:600;margin-bottom:6px">No products found</div>
+    <div style="font-size:13px">No products match the selected filter.</div>
+  </div>`;
+
+  updateFcCounts();
+  renderFcGrid();
+}
+
+function renderFcGrid() {
+  const grid = document.getElementById('fc-prod-grid');
+  const noRes = document.getElementById('fc-no-res');
+  const resCnt = document.getElementById('fc-res-count');
+  if (!grid) return;
+  const filtered = getFcFiltered();
+  if (resCnt) resCnt.innerHTML = 'Showing <strong>'+filtered.length+'</strong> of '+forecastResults.length+' products';
+  if (!filtered.length) {
+    grid.innerHTML='';
+    if(noRes)noRes.classList.add('visible');
+    return;
+  }
+  if(noRes)noRes.classList.remove('visible');
+  grid.innerHTML = filtered.map(buildFcCard).join('');
+  requestAnimationFrame(()=>{
+    grid.querySelectorAll('.fc-card').forEach((card,i)=>{
+      setTimeout(()=>card.classList.add('card-visible'), i*30);
+    });
+  });
+}
+
+function buildFcCard(p) {
+  const fmt = n => Number(n).toLocaleString();
+  const labels = {critical:'Critical',urgent:'Urgent',soon:'Reorder Soon',ok:'OK',nodata:'No Data'};
+  const daysHtml = p.daysLeft!==null
+    ? `<span class="fc-days ${p.status}">${Math.round(p.daysLeft)} days left</span>`
+    : `<span class="fc-days" style="color:#9ca3af">— no forecast</span>`;
+  const sales = p.avg>0 ? p.avg.toFixed(1)+'/day' : 'N/A';
+  const reorder = p.reorderQty>0 ? fmt(p.reorderQty)+' units' : '—';
+  return `<div class="fc-card card-enter" onclick="quickSearch('${p.code}')">
+    <div class="fc-strip ${p.status}"></div>
+    <div class="fc-inner">
+      <div class="fc-row1">
+        <div class="fc-code">${p.code}</div>
+        <div class="fc-stock-wrap">
+          <div class="fc-stock-num ${p.status}">${fmt(p.todaysStock)}</div>
+          <div class="fc-stock-lbl">in stock</div>
+        </div>
+      </div>
+      <div class="fc-row2">
+        <div class="fc-name">${p.name}</div>
+        <span class="fc-badge ${p.status}">${labels[p.status]||p.status}</span>
+      </div>
+      <div class="fc-metrics">
+        <div class="fc-mbox">
+          <div class="fc-mlbl">Avg Sales</div>
+          <div class="fc-mval">${sales}</div>
+          <div class="fc-msub">daily average</div>
+        </div>
+        <div class="fc-mbox">
+          <div class="fc-mlbl">Reorder Qty</div>
+          <div class="fc-mval">${reorder}</div>
+          <div class="fc-msub">30-day supply</div>
+        </div>
+        <div class="fc-mbox">
+          <div class="fc-mlbl">Data Points</div>
+          <div class="fc-mval">${p.dataPts||0}</div>
+          <div class="fc-msub">sale days</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-foot">
+      <span style="opacity:.6">📅 Stock forecast</span>
+      ${daysHtml}
+    </div>
+  </div>`;
+}
+
+
 let currentMode = localStorage.getItem('denimisia_mode') || 'customer';
 let pendingMode = null;
 // ═══════════════════════════════════════════════
